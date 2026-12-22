@@ -2,6 +2,8 @@
 
 **Can an AI predict battery life in heat it has never seen?**
 
+**Website and demo video:** https://workwithankurraghukulkarni-crypto.github.io/heatfade/
+
 HeatFade is a small Python app that predicts how long electric-vehicle-type lithium-ion cells last. It then checks what happens when the AI has never seen hot weather.
 
 *Capacity fade* is the technical term for a battery slowly losing its capacity. HeatFade studies that fade in heat.
@@ -69,6 +71,7 @@ To print only the results, run `python model.py`.
 | `requirements.txt` | The two libraries needed |
 | `setup.sh` | Installs the libraries and fonts on GitHub Codespaces |
 | `.devcontainer/` | Gives the codespace a screen, so the app window can open |
+| `docs/` | The project website |
 | `fonts/` | Inter and Source Serif 4 (free, SIL Open Font License) |
 
 ## Limits
