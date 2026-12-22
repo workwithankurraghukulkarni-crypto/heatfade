@@ -1,1 +1,177 @@
-test
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatFade</title>
+<meta name="description" content="Can an AI predict battery life in heat it has never seen? A student project on EV batteries and India's climate.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="strip"><i></i><i></i><i></i><i></i><i></i></div>
+
+<header>
+  <a class="logo" href="#top">HeatFade</a>
+  <nav>
+    <a href="#test">The test</a>
+    <a href="#results">Results</a>
+    <a href="#india">India</a>
+    <a href="#app">The app</a>
+    <a href="#demo">Demo</a>
+    <a href="#limits">Limits</a>
+  </nav>
+</header>
+
+<!-- ========== TOP: title and live predictor ========== -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>HeatFade</h1>
+      <p class="tagline">Can an AI predict battery life in heat it has never seen?</p>
+      <p>Electric car batteries slowly lose strength, and temperature changes how fast. HeatFade learns from 56 real battery cells, then shows where a simple AI can be trusted and where it only guesses.</p>
+      <p class="buttons">
+        <a class="button gold" href="#demo">Watch the demo</a>
+        <a class="button line" href="https://github.com/workwithankurraghukulkarni-crypto/heatfade">View code on GitHub</a>
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2 class="bar">Try it: predict battery life</h2>
+      <div class="panel-body">
+        <div class="controls">
+          <label>Battery
+            <select id="battery"><option>LFP</option><option>NCA</option><option selected>NMC</option></select>
+          </label>
+          <label>Discharge speed
+            <select id="speed"><option value="0.5">0.5C (slow)</option><option value="1" selected>1C</option><option value="2">2C</option><option value="3">3C (fast)</option></select>
+          </label>
+          <label>AI method
+            <select id="method"><option>Straight line</option><option>Nearest match</option></select>
+          </label>
+        </div>
+        <label class="slider">Temperature: <b id="tempText">30 °C</b>
+          <input id="temp" type="range" min="15" max="45" value="30">
+        </label>
+        <p class="answer" aria-live="polite"><b id="life"></b> <span id="worn"></span></p>
+        <svg id="chart" role="img" aria-label="Battery life against temperature"></svg>
+        <p class="note" id="note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== THE TEST ========== -->
+<section id="test">
+  <div class="wrap">
+    <h2>The test: hide the hot batteries</h2>
+    <p class="lead">Each dot is one real battery cell, tested by Sandia National Laboratories in the USA. The AI learns from the cool ones. Then it must predict the hot ones.</p>
+    <div class="cells" id="cells"></div>
+    <p class="after">Then the test runs again, but this time the AI may also learn from the other hot cells. If the error drops, the missing heat data was the problem.</p>
+  </div>
+</section>
+
+<!-- ========== RESULTS ========== -->
+<section id="results" class="blue-light">
+  <div class="wrap">
+    <h2>Each method failed on a different battery</h2>
+    <p class="lead">How wrong the AI was at 35 °C, on average. Shorter bars are better.</p>
+    <div class="switch" role="group" aria-label="AI method">
+      <button type="button" data-method="Straight line" aria-pressed="true">Straight line</button>
+      <button type="button" data-method="Nearest match" aria-pressed="false">Nearest match</button>
+      <button type="button" data-method="Average guess" aria-pressed="false">Average guess (no AI)</button>
+    </div>
+    <div class="results-grid">
+      <div>
+        <p class="key"><span><i class="dot yellow"></i>Heat hidden from the AI</span><span><i class="dot blue"></i>AI has seen other 35 °C cells</span></p>
+        <div id="bars"></div>
+      </div>
+      <p class="meaning" id="meaning" aria-live="polite"></p>
+    </div>
+    <h3>What heat really did to the cells</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Battery</th><th>15 °C</th><th>25 °C</th><th>35 °C</th><th>Life in heat</th></tr></thead>
+        <tbody id="lifeTable"></tbody>
+      </table>
+    </div>
+    <p class="small">Average life in cycles. One cycle is one full charge and one full use. LFP counts as worn out at 90% of its capacity, but NCA and NMC at 80%, so compare each battery only with itself.</p>
+  </div>
+</section>
+
+<!-- ========== INDIA ========== -->
+<section id="india" class="blue-dark">
+  <div class="wrap">
+    <h2>India is hotter and colder than the data</h2>
+    <p class="lead">The cells were tested only from 15 to 35 °C (yellow band). Choose a place to see if this data can say anything about it.</p>
+    <div class="india-grid">
+      <div id="places"></div>
+      <div class="place-info" id="placeInfo" aria-live="polite"></div>
+    </div>
+    <p class="small">Air temperatures. A battery is often warmer than the air around it. Sources: India Meteorological Department (Delhi, Mumbai), The Times of India (Chennai), Wikipedia (Mumbai in January), World Weather Attribution (Phalodi), DNA India and Autocar India (Kaza).</p>
+  </div>
+</section>
+
+<!-- ========== THE APP ========== -->
+<section id="app">
+  <div class="wrap">
+    <h2>The Python app</h2>
+    <p class="lead">The full project is a desktop app with four pages. The predictor at the top of this website uses the same data and the same maths.</p>
+    <div class="shots">
+      <figure><img src="predict.png" width="1180" height="682" loading="lazy" alt="Predict page showing NMC at 42 degrees with a warning"><figcaption><b>Predict.</b> The line turns dashed where nobody has tested.</figcaption></figure>
+      <figure><img src="heat.png" width="1180" height="682" loading="lazy" alt="Heat test page with a bar chart of errors"><figcaption><b>Heat test.</b> Compares the AI with and without heat data.</figcaption></figure>
+      <figure><img src="data.png" width="1180" height="682" loading="lazy" alt="Table of battery cells"><figcaption><b>Battery data.</b> Every one of the 56 cells.</figcaption></figure>
+      <figure><img src="limits.png" width="1180" height="682" loading="lazy" alt="List of project limits"><figcaption><b>Limits.</b> What the project cannot do.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ========== DEMO ========== -->
+<section id="demo" class="yellow-light">
+  <div class="wrap">
+    <h2>Demo video</h2>
+    <p class="lead">One minute, no sound: predict, heat test, data and limits.</p>
+    <video controls muted playsinline preload="metadata" poster="poster.jpg" width="1180" height="746">
+      <source src="demo.mp4" type="video/mp4">
+      Your browser cannot play this video.
+    </video>
+  </div>
+</section>
+
+<!-- ========== LIMITS ========== -->
+<section id="limits">
+  <div class="wrap limits-grid">
+    <div>
+      <h2>What it cannot do</h2>
+      <p class="lead">This is a first result, not a final answer. It cannot tell you how long your own car battery will last.</p>
+    </div>
+    <ul>
+      <li><b>Small data.</b> Only 56 cells, with 3 to 11 for each battery type and temperature.</li>
+      <li><b>Lab cells, not cars.</b> Real cars have big packs and cooling systems.</li>
+      <li><b>No data above 35 °C or below 15 °C.</b> Outside that range, every number here is a guess.</li>
+      <li><b>Some tests may have ended early.</b> A few LFP cells at 25 °C could really last longer.</li>
+      <li><b>Only two inputs.</b> The AI uses temperature and discharge speed. Real wear depends on much more.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name">HeatFade</p>
+      <p>Made by <b>Ankur Kulkarni</b>, Bachelor of Science in Computer Science, Illinois Institute of Technology. The code was written with help from an AI assistant.</p>
+      <p>Built with Python, Tkinter, scikit-learn and Matplotlib. This website uses HTML, CSS and JavaScript.</p>
+      <p><a href="https://github.com/workwithankurraghukulkarni-crypto/heatfade">Source code on GitHub</a></p>
+    </div>
+    <div>
+      <p><b>Battery tests:</b> Y. Preger et al., <a href="https://doi.org/10.1149/1945-7111/abae37">Degradation of Commercial Lithium-ion Cells</a>, Journal of The Electrochemical Society, 2020. Sandia National Laboratories.</p>
+      <p><b>Cycle life numbers:</b> L. Sugiarto, Z. Huang and Y. Lu, <a href="https://doi.org/10.1039/D4EE05179C">Battery lifetime prediction using surface temperature features</a>, Energy &amp; Environmental Science, 2025 (CC BY).</p>
+      <p><b>Related work:</b> S. K. Mulpuri, B. Sah and P. Kumar, <a href="https://doi.org/10.1039/D5RA04379D">Beyond drive cycles</a>, RSC Advances, 2025.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
